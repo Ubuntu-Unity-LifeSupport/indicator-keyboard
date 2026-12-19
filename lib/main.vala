@@ -1372,10 +1372,6 @@ public class Indicator.Keyboard.Service : Object {
 	public static int main (string[] args) {
 		Service.service = new Service (ref args);
 
-		Posix.signal (Posix.SIGTERM, (code) => {
-			Service.service.down ();
-		});
-
 		Service.service.up ();
 
 		return 0;

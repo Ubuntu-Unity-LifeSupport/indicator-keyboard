@@ -1,3 +1,13 @@
+indicator-keyboard (0.0.0+19.10.20240924-0ubuntu1+unity5) resolute; urgency=medium
+
+  * lib/main.vala: remove the SIGTERM handler. It called g_main_loop_quit()
+    from a signal handler; that takes the main context's lock, so a SIGTERM
+    arriving while the main loop held it left the service waiting on that
+    lock until systemd killed it 90 s later, and the logout waited with it.
+    SIGTERM now ends the service at once; nothing ran after the loop.
+
+ -- Ubuntu Unity Life Support <mihail.rozshko@gmail.com>  Sat, 19 Dec 2026 19:35:26 +0000
+
 indicator-keyboard (0.0.0+19.10.20240924-0ubuntu1+unity4) resolute; urgency=medium
 
   * lib/main.vala: do not rewrite the greeter's input sources while
