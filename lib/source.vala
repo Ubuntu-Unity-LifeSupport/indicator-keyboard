@@ -337,9 +337,16 @@ public class Indicator.Keyboard.Source : Object {
 				var style_context = new Gtk.StyleContext ();
 				style_context.set_screen ((!) screen);
 
+				/* The style of an item of Unity's panel, as the panel builds it,
+				 * so that the drawn icon gets the colour of the panel's text. */
 				var path = new Gtk.WidgetPath ();
+				path.append_type (typeof (Gtk.Widget));
+				path.append_type (typeof (Gtk.MenuBar));
 				path.append_type (typeof (Gtk.MenuItem));
+				path.iter_set_name (-1, "UnityPanelWidget");
 				style_context.set_path (path);
+				style_context.add_class ("gnome-panel-menu-bar");
+				style_context.add_class ("unity-panel");
 
 				context = style_context;
 			}
@@ -364,7 +371,6 @@ public class Indicator.Keyboard.Source : Object {
 
 			Pango.FontDescription description;
 			var colour = ((!) style).get_color (Gtk.StateFlags.NORMAL);
-			colour = { 0.5, 0.5, 0.5, 1.0 };
 			((!) style).get (Gtk.StateFlags.NORMAL, Gtk.STYLE_PROPERTY_FONT, out description);
 
 			var surface = new Cairo.ImageSurface (Cairo.Format.ARGB32, W, H);
