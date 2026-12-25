@@ -63,6 +63,31 @@ public class Indicator.Keyboard.Service : Object {
 	private bool? is_unity = null;
 
 	[DBus (visible = false)]
+	private void reset_icons () {
+		if (sources != null) {
+			foreach (var source in (!) sources) {
+				source.icon = null;
+			}
+		}
+
+		if (desktop_menu != null) {
+			get_desktop_menu ().set_sources (get_sources ());
+		}
+
+		if (desktop_greeter_menu != null) {
+			get_desktop_greeter_menu ().set_sources (get_sources ());
+		}
+
+		if (desktop_lockscreen_menu != null) {
+			get_desktop_lockscreen_menu ().set_sources (get_sources ());
+		}
+
+		if (indicator_action != null) {
+			update_indicator_action ();
+		}
+	}
+
+	[DBus (visible = false)]
 	public Service (ref unowned string[] args) {
 		force = "--force" in args;
 		use_gtk = "--use-gtk" in args;
@@ -73,29 +98,14 @@ public class Indicator.Keyboard.Service : Object {
 			Gtk.IconTheme? icon_theme = Gtk.IconTheme.get_default ();
 
 			if (icon_theme != null) {
-				((!) icon_theme).changed.connect (() => {
-					if (sources != null) {
-						foreach (var source in (!) sources) {
-							source.icon = null;
-						}
-					}
+				((!) icon_theme).changed.connect (reset_icons);
+			}
 
-					if (desktop_menu != null) {
-						get_desktop_menu ().set_sources (get_sources ());
-					}
+			/* The drawn icon takes its colour from the GTK theme. */
+			Gtk.Settings? gtk_settings = Gtk.Settings.get_default ();
 
-					if (desktop_greeter_menu != null) {
-						get_desktop_greeter_menu ().set_sources (get_sources ());
-					}
-
-					if (desktop_lockscreen_menu != null) {
-						get_desktop_lockscreen_menu ().set_sources (get_sources ());
-					}
-
-					if (indicator_action != null) {
-						update_indicator_action ();
-					}
-				});
+			if (gtk_settings != null) {
+				((!) gtk_settings).notify["gtk-theme-name"].connect (reset_icons);
 			}
 		} else {
 			Gdk.init (ref args);

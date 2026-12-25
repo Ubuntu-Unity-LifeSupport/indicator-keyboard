@@ -345,6 +345,7 @@ public class Indicator.Keyboard.Source : Object {
 				path.append_type (typeof (Gtk.MenuItem));
 				path.iter_set_name (-1, "UnityPanelWidget");
 				style_context.set_path (path);
+				style_context.add_class ("background");
 				style_context.add_class ("gnome-panel-menu-bar");
 				style_context.add_class ("unity-panel");
 
