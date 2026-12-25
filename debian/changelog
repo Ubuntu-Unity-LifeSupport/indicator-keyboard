@@ -5,12 +5,14 @@ indicator-keyboard (0.0.0+19.10.20240924-0ubuntu1+unity6) resolute; urgency=medi
     the panel and the indicator's menu showed the same icon for every
     layout. An icon that is only such a link now counts as missing and the
     indicator draws the layout's short name, as it does for a theme without
-    these icons. Themes with real layout icons keep them.
+    these icons. A theme icon that is a regular file, or a link to another
+    indicator-keyboard-* file, is used as before. After the upgrade the
+    globe stays until the indicator's service restarts or the next login.
   * Draw the layout's name in the colour of the panel's text instead of a
     fixed mid grey, which was dim on a dark panel and hard to read on a
-    light one.
+    light one, and draw it again when the GTK theme changes.
 
- -- Ubuntu Unity Life Support <mihail.rozshko@gmail.com>  Fri, 25 Dec 2026 16:31:37 +0000
+ -- Ubuntu Unity Life Support <mihail.rozshko@gmail.com>  Fri, 25 Dec 2026 16:55:06 +0000
 
 indicator-keyboard (0.0.0+19.10.20240924-0ubuntu1+unity5) resolute; urgency=medium
 
