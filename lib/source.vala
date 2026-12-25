@@ -438,8 +438,27 @@ public class Indicator.Keyboard.Source : Object {
 		return icon;
 	}
 
+	/* A theme may provide every layout's icon name as a link to one picture
+	 * that names no layout. Such an icon does not tell layouts apart. */
+	private static bool is_generic_icon (Gtk.IconInfo icon_info) {
+		string? filename = icon_info.get_filename ();
+
+		if (filename == null || !FileUtils.test ((!) filename, FileTest.IS_SYMLINK)) {
+			return false;
+		}
+
+		string? target = Posix.realpath ((!) filename);
+
+		if (target == null) {
+			return false;
+		}
+
+		return !Path.get_basename ((!) target).has_prefix ("indicator-keyboard-");
+	}
+
 	private Icon? _get_icon () {
 		Icon? icon = null;
+		Icon? generic_icon = null;
 
 		var engine = get_engine ();
 
@@ -471,7 +490,13 @@ public class Indicator.Keyboard.Source : Object {
 
 				if (icon_info != null) {
 					string [] iconNames = {icon_name, "input-keyboard-symbolic", "input-keyboard"};
-					icon = new ThemedIcon.from_names (iconNames);
+					var themed_icon = new ThemedIcon.from_names (iconNames);
+
+					if (is_generic_icon ((!) icon_info)) {
+						generic_icon = themed_icon;
+					} else {
+						icon = themed_icon;
+					}
 				}
 			} else {
 				icon = new ThemedIcon (icon_name);
@@ -480,6 +505,10 @@ public class Indicator.Keyboard.Source : Object {
 
 		if (icon == null) {
 			icon = create_icon ();
+		}
+
+		if (icon == null) {
+			icon = generic_icon;
 		}
 
 		return icon;
